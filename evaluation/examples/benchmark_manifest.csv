@@ -1,0 +1,4 @@
+workload,strategy,trial,trace_path,duration_seconds,prefetch_log_path
+smoke_test,no_prefetch,1,traces/no_prefetch.jsonl,0.1,
+smoke_test,heuristic,1,traces/heuristic.jsonl,0.1,
+smoke_test,rl,1,traces/rl.jsonl,0.1,

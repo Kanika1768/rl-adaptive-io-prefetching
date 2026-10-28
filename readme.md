@@ -220,7 +220,7 @@ Note: Prefetch APIs are advisory and may not guarantee that the requested data i
 
 ### Member 5 — Benchmarking and Evaluation
 
-**Module:** `src/evaluation/`
+**Module:** `evaluation/` in the current checkout (the proposed architecture names this `src/evaluation/`)
 
 Responsibilities:
 
@@ -604,6 +604,17 @@ rl-disk-prefetch/
 ```
 
 Do not commit large trace files, model checkpoints, generated benchmark data or sensitive logs unless explicitly required. Use `.gitignore` and document how to reproduce them.
+
+### Current repository integration
+
+The checked-out repository currently uses top-level `collector/`, `processor/`,
+`tests/` and `workloads/` directories rather than the proposed `src/` layout
+shown above. Task 5 is therefore integrated as a top-level `evaluation/` package
+that consumes the existing collector JSONL schema and reuses
+`processor/metrics.py`. See [`docs/evaluation.md`](docs/evaluation.md) for the manifest
+format, run instructions, and measurement caveats. The architecture can be
+reorganized later as a coordinated team change; do not move shared modules just
+for Task 5.
 
 ---
 
