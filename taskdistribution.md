@@ -25,6 +25,68 @@ Each teammate should choose one task. Development can begin independently with m
 - Normalized event schema.
 - Collector integration tests.
 
+### How to test
+
+Run the unit and mocked tracefs integration tests from the repository root:
+
+```bash
+python3 -m pip install pytest
+python3 -m pytest -q tests/test_event_parser.py tests/test_tracefs_collector.py
+```
+
+These tests do not need Linux or root access. Validate the checked-in JSONL
+sample and inspect the collector options with:
+
+```bash
+python3 -m pytest -q tests/test_tracefs_collector.py::test_sample_trace_is_replayable_jsonl
+python3 -m collector.tracefs_collector --help
+```
+
+For a live capture, use Linux with tracefs mounted and root/equivalent
+permissions. First check that the required tracepoints exist:
+
+```bash
+ls /sys/kernel/tracing/events/block/{block_bio_queue,block_rq_issue,block_rq_complete}/enable
+```
+
+Then collect while reading a test file on a disk-backed filesystem:
+
+```bash
+dd if=/dev/zero of=/tmp/collector-test.bin bs=1M count=64 conv=fdatasync
+sudo .venv/bin/python -m collector.tracefs_collector \
+  --duration 10 \
+  --workload-id controlled-read \
+  --output /tmp/collector-test.jsonl &
+COLLECTOR_PID=$!
+sleep 2
+dd if=/tmp/collector-test.bin of=/dev/null bs=1M
+wait "$COLLECTOR_PID"
+```
+
+Check that the capture contains valid normalized JSONL records:
+
+```bash
+python3 - <<'PY'
+import json
+
+path = "/tmp/collector-test.jsonl"
+with open(path, encoding="utf-8") as trace:
+    events = [json.loads(line) for line in trace if line.strip()]
+
+required = {"timestamp_ns", "operation", "device", "block_address",
+            "size_bytes", "source", "sequence", "workload_id"}
+assert events, "No events captured; check tracefs, permissions, and workload."
+assert all(required <= event.keys() for event in events)
+assert all(event["workload_id"] == "controlled-read" for event in events)
+print(f"Validated {len(events)} normalized events")
+PY
+```
+
+For shutdown testing, start a longer capture and press Ctrl-C; the collector
+should exit cleanly and restore each tracepoint's prior enable state. Live
+collection is Linux-only; a workload label associates events with a capture
+window but does not establish file-level causality.
+
 ## Person 2 — Feature Engineering and Prediction
 
 **Owns:** `features/`

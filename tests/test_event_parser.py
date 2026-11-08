@@ -11,16 +11,31 @@ def test_parse_issue_event():
     result = parse_trace_line(line)
 
     assert result is not None
+    assert result["schema_version"] == 1
     assert result["timestamp"] == 123.456
+    assert result["timestamp_ns"] == 123456000000
     assert result["event"] == "block_rq_issue"
+    assert result["operation"] == "READ"
     assert result["pid"] == 123
     assert result["process"] == "worker"
+    assert result["device"] == "8:0"
     assert result["device_major"] == 8
     assert result["device_minor"] == 0
     assert result["rwbs"] == "RA"
     assert result["sector"] == 100
+    assert result["block_address"] == 100
     assert result["nr_sectors"] == 8
     assert result["bytes"] == 4096
+    assert result["size_bytes"] == 4096
+    assert result["latency_us"] is None
+    assert result["file_id"] is None
+    assert result["file_offset"] is None
+    assert result["request_id"] is None
+    assert result["source"] == "linux_tracepoint"
+    assert result["sequence"] is None
+    assert result["workload_id"] is None
+    assert result["workload_file"] is None
+    assert result["workload_pid"] is None
 
 
 def test_parse_completion_event():
@@ -33,6 +48,8 @@ def test_parse_completion_event():
 
     assert result is not None
     assert result["event"] == "block_rq_complete"
+    assert result["operation"] == "WRITE"
+    assert result["size_bytes"] == 4096
     assert result["sector"] == 100
     assert result["nr_sectors"] == 8
     assert result["error"] == 0
@@ -48,6 +65,7 @@ def test_parse_write_issue_event():
 
     assert result is not None
     assert result["rwbs"] == "W"
+    assert result["operation"] == "WRITE"
     assert result["bytes"] == 8192
     assert result["sector"] == 15289568
     assert result["nr_sectors"] == 16
