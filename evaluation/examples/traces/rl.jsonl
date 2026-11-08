@@ -1,0 +1,6 @@
+{"timestamp": 10.0, "event": "block_rq_issue", "pid": 123, "process": "smoke_test", "device_major": 8, "device_minor": 0, "rwbs": "R", "sector": 100, "nr_sectors": 8, "bytes": 4096}
+{"timestamp": 10.0085, "event": "block_rq_complete", "pid": 123, "process": "smoke_test", "device_major": 8, "device_minor": 0, "rwbs": "R", "sector": 100, "nr_sectors": 8, "error": 0}
+{"timestamp": 10.03, "event": "block_rq_issue", "pid": 123, "process": "smoke_test", "device_major": 8, "device_minor": 0, "rwbs": "R", "sector": 108, "nr_sectors": 8, "bytes": 4096}
+{"timestamp": 10.042, "event": "block_rq_complete", "pid": 123, "process": "smoke_test", "device_major": 8, "device_minor": 0, "rwbs": "R", "sector": 108, "nr_sectors": 8, "error": 0}
+{"timestamp": 10.06, "event": "block_rq_issue", "pid": 123, "process": "smoke_test", "device_major": 8, "device_minor": 0, "rwbs": "R", "sector": 116, "nr_sectors": 8, "bytes": 4096}
+{"timestamp": 10.071, "event": "block_rq_complete", "pid": 123, "process": "smoke_test", "device_major": 8, "device_minor": 0, "rwbs": "R", "sector": 116, "nr_sectors": 8, "error": 0}
