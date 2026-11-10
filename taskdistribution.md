@@ -2,7 +2,7 @@
 
 The repository currently contains the I/O collector, trace parser, basic metrics, workload generator, and unit tests. The remaining work can be divided into five parallel workstreams.
 
-Each teammate should choose one task. Development can begin independently with mock inputs and synthetic traces before the shared interfaces are integrated.
+Each teammate should choose one task. The project data and evaluation must come from real Linux workloads and real Linux tracing. Unit tests may use small fixed fixtures for isolated logic, but fixtures must not be presented as benchmark or experiment data.
 
 ## Person 1 — I/O Collection and Access Correlation
 
@@ -107,7 +107,7 @@ window but does not establish file-level causality.
 - Feature schema documentation.
 - Synthetic trace tests.
 
-**Initial dependency:** Person 1's normalized event contract. Development may start with synthetic events.
+**Initial dependency:** Person 1's normalized event contract. Feature validation should use real JSONL traces collected on Linux.
 
 ## Person 3 — RL Agent and Reward System
 
@@ -133,7 +133,7 @@ window but does not establish file-level causality.
 - Training and evaluation scripts.
 - Model configuration or checkpoint format.
 
-**Initial dependency:** Person 2's state and candidate schema. Development may start with mocked states.
+**Initial dependency:** Person 2's state and candidate schema. Agent validation should use states generated from real Linux traces.
 
 ## Person 4 — Safe Prefetch Executor
 
@@ -158,7 +158,7 @@ window but does not establish file-level causality.
 - Execution logs.
 - Safety tests.
 
-**Initial dependency:** Person 3's action schema. Development may start with mocked actions.
+**Initial dependency:** Person 3's action schema. Executor validation must use dedicated real files on Linux, beginning in dry-run mode.
 
 ## Person 5 — Benchmarking, Evaluation, and Integration
 
@@ -186,7 +186,7 @@ window but does not establish file-level causality.
 - End-to-end integration test.
 - Reproduction instructions.
 
-**Initial dependency:** All module contracts. Development may start with mocks and synthetic results.
+**Initial dependency:** All module contracts. Benchmark results must come from controlled real Linux workloads and actual collector/executor runs.
 
 ## Shared Interfaces
 
@@ -228,10 +228,10 @@ Important shared fields include:
 All five teammates work in parallel:
 
 - Person 1: collector and event schema
-- Person 2: synthetic events and feature extractor
-- Person 3: RL environment with mocked states
-- Person 4: executor with mocked actions
-- Person 5: benchmark runner with mocked results
+- Person 2: feature extractor validated against collected Linux traces
+- Person 3: RL environment validated against states from collected Linux traces
+- Person 4: executor tested on a dedicated Linux test file
+- Person 5: benchmark runner for controlled Linux experiments
 
 ### Phase 2 — Contract freeze
 
@@ -253,7 +253,7 @@ Outcome measurement
 Reward calculation and evaluation
 ```
 
-The first integrated version should use replayed traces, a mock executor, and then a dry-run executor before actual Linux prefetching is enabled.
+The first integrated version should use real collected Linux traces, then a dry-run executor, before actual prefetching is enabled. Every performance claim must be based on controlled Linux experiments.
 
 ## Equal Workload Requirements
 
