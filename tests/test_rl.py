@@ -1,5 +1,6 @@
 from rl import (
     NoPrefetchPolicy,
+    AdaptiveSequentialPolicy,
     QLearningAgent,
     SequentialPolicy,
     calculate_reward,
@@ -13,7 +14,12 @@ def snapshot(sequentiality=1.0):
     return {
         "rl_state": {"sequentiality": sequentiality, "state_vector": [sequentiality] * 11},
         "candidates": [
-            {"file_id": "file-a", "offset_bytes": 4096, "length_bytes": 4096}
+            {
+                "file_id": "file-a",
+                "offset_bytes": 4096,
+                "length_bytes": 4096,
+                "confidence": 0.9,
+            }
         ],
     }
 
@@ -26,6 +32,27 @@ def test_baselines_and_candidate_conversion():
     action = decision_to_action(decision, current["candidates"], request_id="r1")
     assert action.file_id == "file-a"
     assert action.request_id == "r1"
+
+
+def test_sequential_policy_can_throttle_prefetches():
+    policy = SequentialPolicy(prefetch_every=2)
+    current = snapshot()
+    assert policy.decide(current).action == 1
+    assert policy.decide(current).action == 0
+
+
+def test_adaptive_policy_warms_up_and_backs_off():
+    policy = AdaptiveSequentialPolicy(warmup_reads=2, prefetch_every=1, max_bad_reads=2)
+    current = snapshot()
+    assert policy.decide(current).action == 0
+    policy.observe_outcome(0, 10)
+    assert policy.decide(current).action == 0
+    policy.observe_outcome(0, 10)
+    assert policy.decide(current).action == 1
+    policy.observe_outcome(1, 100)
+    assert policy.decide(current).action == 1
+    policy.observe_outcome(1, 100)
+    assert policy.decide(current).action == 0
 
 
 def test_q_learning_update_is_reproducible_and_selects_rewarded_action():

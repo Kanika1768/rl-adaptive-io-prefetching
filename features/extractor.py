@@ -88,6 +88,7 @@ class FeatureExtractor:
         preferred_event: str = "block_rq_issue",
         max_candidates: int = 4,
         max_prefetch_bytes: int = 65536,
+        prefetch_chunk_bytes: int | None = None,
         min_sequential_run: int = 2,
         file_sizes: Mapping[str, int] | None = None,
         normalization: NormalizationConfig | None = None,
@@ -110,6 +111,7 @@ class FeatureExtractor:
             page_size=page_size,
             max_candidates=max_candidates,
             max_prefetch_bytes=max_prefetch_bytes,
+            prefetch_chunk_bytes=prefetch_chunk_bytes,
             min_sequential_run=min_sequential_run,
             file_sizes=file_sizes,
         )

@@ -63,6 +63,7 @@ class CandidateGenerator:
         page_size: int = 4096,
         max_candidates: int = 4,
         max_prefetch_bytes: int = 65536,
+        prefetch_chunk_bytes: int | None = None,
         min_sequential_run: int = 2,
         file_sizes: Mapping[str, int] | None = None,
     ) -> None:
@@ -70,9 +71,16 @@ class CandidateGenerator:
             raise ValueError("page_size, max_candidates and max_prefetch_bytes must be positive")
         if min_sequential_run < 1:
             raise ValueError("min_sequential_run must be at least 1")
+        if prefetch_chunk_bytes is not None and (
+            not isinstance(prefetch_chunk_bytes, int)
+            or isinstance(prefetch_chunk_bytes, bool)
+            or prefetch_chunk_bytes <= 0
+        ):
+            raise ValueError("prefetch_chunk_bytes must be a positive integer or None")
         self.page_size = int(page_size)
         self.max_candidates = int(max_candidates)
         self.max_prefetch_bytes = int(max_prefetch_bytes)
+        self.prefetch_chunk_bytes = prefetch_chunk_bytes
         self.min_sequential_run = int(min_sequential_run)
         self.file_sizes = dict(file_sizes or {})
         for file_id, size in self.file_sizes.items():
@@ -93,7 +101,8 @@ class CandidateGenerator:
         block_candidates: list[BlockPrediction] = []
         chunk_size = min(
             self.max_prefetch_bytes,
-            max(self.page_size, min(current.size_bytes, self.max_prefetch_bytes)),
+            self.prefetch_chunk_bytes
+            or max(self.page_size, min(current.size_bytes, self.max_prefetch_bytes)),
         )
 
         # 1) Sequential continuation: only infer a forward range after a stable
