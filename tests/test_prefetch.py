@@ -1024,6 +1024,7 @@ def test_deduplicator_sliding_window_refreshes_on_duplicate_hit():
 # ============================================================================
 
 import errno
+import os
 from unittest.mock import MagicMock
 
 from prefetch.syscalls import (
@@ -1036,8 +1037,9 @@ from prefetch.syscalls import (
 def test_syscall_platform_support_check():
     supported = is_posix_fadvise_supported()
     assert isinstance(supported, bool)
-    # On Ubuntu ARM64 (Linux), posix_fadvise is natively supported
-    assert supported is True
+    assert supported == (
+        hasattr(os, "posix_fadvise") and hasattr(os, "POSIX_FADV_WILLNEED")
+    )
 
 
 def test_syscall_successful_mocked_submission(tmp_path):
