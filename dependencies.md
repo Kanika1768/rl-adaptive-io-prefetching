@@ -37,10 +37,15 @@ Do not install every optional package on every machine.
 | Member | Required dependencies |
 |---|---|
 | Member 1 — I/O Collector | Linux tracing tools, Python, optional C compiler |
-| Member 2 — Feature Engineering | Python, NumPy, Pandas, Pydantic |
+| Member 2 — Feature Engineering | Python standard library; pytest for tests |
 | Member 3 — RL Agent | Python, NumPy, PyTorch, optional Gymnasium |
 | Member 4 — Prefetch Executor | Linux, Python, optional C compiler and Linux headers |
 | Member 5 — Evaluation | Python, NumPy, Pandas, Matplotlib, fio |
+
+The current `features/` implementation for Member 2 intentionally uses only
+Python's standard library. `pytest` is needed to run its tests; NumPy, Pandas
+and Pydantic are not runtime requirements for this module. Install optional
+packages only when another project component needs them.
 
 All members should use the same Python minor version and the repository's pinned dependencies.
 
