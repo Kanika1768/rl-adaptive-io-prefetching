@@ -47,15 +47,28 @@ def parse_trace_line(line):
         return None
 
     result = {
+        "schema_version": 1,
         "timestamp": float(match.group("timestamp")),
+        "timestamp_ns": round(float(match.group("timestamp")) * 1_000_000_000),
         "event": event,
         "pid": int(match.group("pid")),
         "process": match.group("task").strip(),
         "device_major": int(fields.group("major")),
         "device_minor": int(fields.group("minor")),
+        "device": f"{fields.group('major')}:{fields.group('minor')}",
         "rwbs": fields.group("rwbs"),
         "sector": int(fields.group("sector")),
         "nr_sectors": int(fields.group("nr_sector")),
+        "block_address": int(fields.group("sector")),
+        "latency_us": None,
+        "file_id": None,
+        "file_offset": None,
+        "request_id": None,
+        "source": "linux_tracepoint",
+        "sequence": None,
+        "workload_id": None,
+        "workload_file": None,
+        "workload_pid": None,
     }
 
     if event == "block_rq_issue":
@@ -67,5 +80,16 @@ def parse_trace_line(line):
         result["error"] = int(error_match.group(1))
     else:
         result["bytes"] = int(fields.group("nr_sector")) * 512
+
+    result["size_bytes"] = result.get(
+        "bytes", int(fields.group("nr_sector")) * 512
+    )
+    rwbs = result["rwbs"]
+    if "R" in rwbs and "W" not in rwbs:
+        result["operation"] = "READ"
+    elif "W" in rwbs and "R" not in rwbs:
+        result["operation"] = "WRITE"
+    else:
+        result["operation"] = "OTHER"
 
     return result

@@ -10,13 +10,14 @@ TEST_FILE = Path.home() / "io_test.bin"
 BLOCK_SIZE = 4096
 
 
-def run_workload(pattern):
-    if not TEST_FILE.exists():
+def run_workload(pattern, test_file=TEST_FILE):
+    test_file = Path(test_file)
+    if not test_file.exists():
         raise FileNotFoundError(
-            f"{TEST_FILE} not found. Create the test file on disk first."
+            f"{test_file} not found. Create the test file on disk first."
         )
 
-    file_size = TEST_FILE.stat().st_size
+    file_size = test_file.stat().st_size
     block_count = file_size // BLOCK_SIZE
     offsets = list(range(block_count))
 
@@ -25,7 +26,7 @@ def run_workload(pattern):
     elif pattern == "repeated":
         offsets = offsets[:64] * 8
 
-    with TEST_FILE.open("rb", buffering=0) as file:
+    with test_file.open("rb", buffering=0) as file:
         os.posix_fadvise(
             file.fileno(),
             0,
@@ -43,7 +44,7 @@ def run_workload(pattern):
     print(f"Workload: {pattern}")
     print(f"Read operations requested: {len(offsets)}")
     print(f"Test file size: {file_size} bytes")
-    print(f"Test file: {TEST_FILE}")
+    print(f"Test file: {test_file}")
 
 
 def main():
@@ -52,8 +53,13 @@ def main():
         "pattern",
         choices=["sequential", "random", "repeated"],
     )
+    parser.add_argument(
+        "--file",
+        default=str(TEST_FILE),
+        help=f"Workload file path (default: {TEST_FILE})",
+    )
     args = parser.parse_args()
-    run_workload(args.pattern)
+    run_workload(args.pattern, args.file)
 
 
 if __name__ == "__main__":
