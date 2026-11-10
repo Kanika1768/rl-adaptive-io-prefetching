@@ -616,6 +616,16 @@ format, run instructions, and measurement caveats. The architecture can be
 reorganized later as a coordinated team change; do not move shared modules just
 for Task 5.
 
+Person 2's feature engineering module is also implemented in the current
+checkout as a top-level `features/` package. It consumes the collector event
+schema, maintains per-file/per-device rolling histories, calculates workload
+features, emits ranked file-backed prefetch candidates when reliable file
+correlation is present, and provides a versioned RL state representation.
+Block-only predictions are diagnostic and are not sent to the file-backed
+executor. See [`docs/features.md`](docs/features.md) and
+[`docs/interfaces.md`](docs/interfaces.md) for feature definitions and the
+proposed module handoff.
+
 ---
 
 ## 9. Development Setup
