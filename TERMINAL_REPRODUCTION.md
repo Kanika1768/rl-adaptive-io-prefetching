@@ -19,11 +19,16 @@ Open a Mac Terminal and connect to Linux:
 
 ```bash
 ssh infinix@192.168.64.2
+ssh hanee2006@192.168.64.2
 ```
 
 In the Linux SSH shell:
 
 ```bash
+cd ~/RL-based-Disk-I-O-prefetching-for-OS
+source .venv/bin/activate
+
+
 cd ~/RL-based-Disk-I-O-prefetching-for-OS
 source .venv/bin/activate
 ```
@@ -38,6 +43,13 @@ rsync -avz --progress \
   --exclude '__pycache__' \
   /Users/saumyadalsania/WORK/Projects/RL-based-Disk-I-O-prefetching-for-OS/ \
   infinix@192.168.64.2:~/RL-based-Disk-I-O-prefetching-for-OS/
+
+
+rsync -avz --progress \
+  --exclude '.venv' \
+  --exclude '__pycache__' \
+  ~/Desktop/RL-based-Disk-I-O-prefetching-for-OS/ \
+  hanee2006@192.168.64.2:~/RL-based-Disk-I-O-prefetching-for-OS/
 ```
 
 Return to the Linux SSH terminal and verify the code:
