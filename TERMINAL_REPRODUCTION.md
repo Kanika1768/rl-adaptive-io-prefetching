@@ -5,57 +5,37 @@ virtual machine over SSH. It reproduces the controlled sequential experiment,
 trains the RL checkpoint, evaluates it, calculates summary results, and
 restores the original Linux block-device readahead setting.
 
-The commands assume:
+Replace the example paths, Linux username and VM address
+with values appropriate for your environment.
 
-- Mac project path: `/Users/saumyadalsania/WORK/Projects/RL-based-Disk-I-O-prefetching-for-OS`
-- Linux user: `infinix`
-- UTM Linux IP: `192.168.64.2`
-- Linux project path: `~/RL-based-Disk-I-O-prefetching-for-OS`
-- Test file: `~/io_test.bin`
+Run privileged block-device configuration commands only inside
+a dedicated Linux test VM. Record and restore the original
+readahead setting after the experiment.
 
-## 1. Connect from the Mac terminal
+## 1. Sync the project to Linux
 
-Open a Mac Terminal and connect to Linux:
-
-```bash
-ssh infinix@192.168.64.2
-ssh hanee2006@192.168.64.2
-```
-
-In the Linux SSH shell:
-
-```bash
-cd ~/RL-based-Disk-I-O-prefetching-for-OS
-source .venv/bin/activate
-
-
-cd ~/RL-based-Disk-I-O-prefetching-for-OS
-source .venv/bin/activate
-```
-
-## 2. Sync Mac changes to Linux
-
-Use a second Mac Terminal window:
+From the Mac terminal:
 
 ```bash
 rsync -avz --progress \
+  --exclude '.git' \
   --exclude '.venv' \
   --exclude '__pycache__' \
-  /Users/saumyadalsania/WORK/Projects/RL-based-Disk-I-O-prefetching-for-OS/ \
-  infinix@192.168.64.2:~/RL-based-Disk-I-O-prefetching-for-OS/
-
-
-rsync -avz --progress \
-  --exclude '.venv' \
-  --exclude '__pycache__' \
-  ~/Desktop/RL-based-Disk-I-O-prefetching-for-OS/ \
-  hanee2006@192.168.64.2:~/RL-based-Disk-I-O-prefetching-for-OS/
+  ~/Documents/projects/rl-adaptive-io-prefetching/ \
+  linux-user@VM_IP:~/rl-adaptive-io-prefetching/
 ```
 
-Return to the Linux SSH terminal and verify the code:
+## 2. Connect to Linux
 
 ```bash
-cd ~/RL-based-Disk-I-O-prefetching-for-OS
+ssh linux-user@VM_IP
+```
+
+In the Linux SSH shell, assuming the virtual environment
+has already been configured:
+
+```bash
+cd ~/rl-adaptive-io-prefetching
 source .venv/bin/activate
 python -m pytest -q
 ```
